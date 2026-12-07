@@ -3,11 +3,13 @@ from dotenv import load_dotenv
 from flask import Flask, jsonify
 from db import get_connection
 from auth import auth_bp
+from books import books_bp
 
 load_dotenv()
 
 app = Flask(__name__)
 app.register_blueprint(auth_bp)
+app.register_blueprint(books_bp)
 
 @app.route('/api/health')
 def health():
