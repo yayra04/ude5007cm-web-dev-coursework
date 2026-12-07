@@ -1,4 +1,6 @@
 import os
+from functools import wraps
+from flask import g
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -8,6 +10,34 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from db import get_connection
 
 auth_bp = Blueprint('auth', __name__, url_prefix='/api/auth')
+
+
+def token_required(view):
+    @wraps(view)
+    def wrapper(*args, **kwargs):
+        header = request.headers.get('Authorization', '')
+        if not header.startswith('Bearer '):
+            return jsonify(error='Missing token'), 401
+        try:
+            payload = jwt.decode(header[7:], os.getenv('JWT_SECRET'), algorithms=['HS256'])
+        except jwt.ExpiredSignatureError:
+            return jsonify(error='Token expired'), 401
+        except jwt.InvalidTokenError:
+            return jsonify(error='Invalid token'), 401
+        g.user_id = int(payload['sub'])
+        g.role = payload['role']
+        return view(*args, **kwargs)
+    return wrapper
+
+
+def librarian_required(view):
+    @wraps(view)
+    @token_required
+    def wrapper(*args, **kwargs):
+        if g.role != 'librarian':
+            return jsonify(error='Librarian access only'), 403
+        return view(*args, **kwargs)
+    return wrapper
 
 
 @auth_bp.route('/register', methods=['POST'])
@@ -71,3 +101,9 @@ def login():
         algorithm='HS256',
     )
     return jsonify(token=token, user={'id': user_id, 'name': name, 'role': role}), 200
+
+
+@auth_bp.route('/me')
+@token_required
+def me():
+    return jsonify(id=g.user_id, role=g.role), 200
