@@ -18,3 +18,13 @@
 12. Поиск: /api/books?search=... ищет по названию и автору (ILIKE, без учёта регистра).
 13. Время чтения = страницы × 2 минуты (считается, а не хранится в базе).
 14. Нельзя удалить полку с книгами или книгу с историей выдач (409), чтобы не потерять данные.
+
+## 8 December
+- Built the pages with Jinja templates (base.html is shared by all pages) and Bootstrap 5.
+- The bookshelf loads shelves and books from my API with fetch() and draws each book as a spine.
+- Shelves use the Bootstrap Carousel. The next shelf comes in from the left (I reversed it with CSS).
+- Hover shows a card with author, genre, pages, reading time and my progress. On a phone you tap instead.
+- Text from the database is added with textContent, not innerHTML, to prevent XSS.
+- My books page: progress = current page / total pages x 100. The page number is checked in the browser and again on the server.
+- Problem: Neon's pooled connection broke parallel requests with pg8000 ("unnamed prepared statement does not exist"). Fix: use the direct connection (removed "-pooler" from DATABASE_URL locally and on Render).
+- AI helped generate the CSS and JavaScript for the pages; I tested them, changed the design to my idea and fixed the bugs.
