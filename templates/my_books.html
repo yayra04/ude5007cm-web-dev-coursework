@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}My books{% endblock %}
+{% block content %}
+<div class="text-center mb-4">
+  
+<h1 class="section-title">My Reading Nook</h1>
+  
+<p class="text-lavender">Your borrowed books, your progress and your reading history.</p>
+</div>
+<div id="message" class="d-none" role="alert"></div>
+<h2 class="h4 shelf-name text-start">Reading now</h2>
+<div id="active-loans" class="row g-4 mb-5">
+  
+<p class="text-lavender">Lighting the candles...</p>
+</div>
+<h2 class="h4 shelf-name text-start">Returned books</h2>
+<div class="magic-panel p-3 mb-5">
+  
+<div class="table-responsive">
+    
+<table class="table table-borderless align-middle mb-0 history-table">
+      
+<thead>
+        
+<tr>
+          
+<th scope="col">Book</th>
+          
+<th scope="col">Borrowed</th>
+          
+<th scope="col">Returned</th>
+          
+<th scope="col">Fine</th>
+        
+</tr>
+      
+</thead>
+      
+<tbody id="history"></tbody>
+    
+</table>
+  
+</div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/my-books.js') }}"></script>
+{% endblock %}

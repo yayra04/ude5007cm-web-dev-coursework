@@ -707,3 +707,25 @@ transition: none !important;
   
 .reveal { opacity: 1; transform: none; }
 }
+
+/* ---------- My books ---------- */
+.badge-gold {
+  
+background: rgba(232, 199, 122, 0.2);
+  
+color: var(--gold);
+  
+border: 1px solid rgba(232, 199, 122, 0.5);
+}
+.history-table {
+  
+--bs-table-bg: transparent;
+  
+color: var(--ivory);
+}
+.history-table th {
+  
+color: var(--lavender);
+  
+font-weight: 500;
+}

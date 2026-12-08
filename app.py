@@ -46,6 +46,11 @@ def register_page():
     return render_template('register.html')
 
 
+@app.route('/my-books')
+def my_books_page():
+    return render_template('my_books.html')
+
+
 @app.route('/api/health')
 def health():
     return jsonify(status='ok'), 200
