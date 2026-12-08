@@ -93,5 +93,47 @@ if (name && user) {
 name.textContent = user.name;
   
 }
+  
+// A logged-in user sees the library with their own name, e.g. "Anna's Library".
+  
+if (user) {
+    
+const brand = document.getElementById('brand');
+    
+const heroTitle = document.getElementById('hero-title');
+    
+if (brand) brand.textContent = '✦ ' + user.name + "'s Library";
+    
+if (heroTitle) heroTitle.textContent = user.name + "'s Library";
+  
 }
-document.addEventListener('DOMContentLoaded', updateNavbar);
+}
+// Floating golden dust behind every page (skipped if the user prefers less motion).
+function createDust() {
+  
+const dust = document.getElementById('dust');
+  
+if (!dust || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  
+for (let i = 0; i < 40; i++) {
+    
+const speck = document.createElement('span');
+    
+speck.style.left = Math.random() * 100 + '%';
+    
+speck.style.top = Math.random() * 100 + '%';
+    
+speck.style.animationDuration = 8 + Math.random() * 10 + 's';
+    
+speck.style.animationDelay = -Math.random() * 10 + 's';
+    
+dust.append(speck);
+  
+}
+}
+document.addEventListener('DOMContentLoaded', () => {
+  
+updateNavbar();
+  
+createDust();
+});
