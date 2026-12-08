@@ -51,6 +51,11 @@ def my_books_page():
     return render_template('my_books.html')
 
 
+@app.route('/librarian')
+def librarian_page():
+    return render_template('librarian.html')
+
+
 @app.route('/api/health')
 def health():
     return jsonify(status='ok'), 200

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Librarian{% endblock %}
+{% block content %}
+<h1 class="section-title">Librarian Desk</h1>
+
+<div class="magic-panel p-4">
+    <form id="book-form" novalidate>
+
+        <div class="mb-3">
+
+            <label for="title" class="form-label">Title</label>
+
+            <input type="text" class="form-control magic-input" id="title" required maxlength="200">
+
+            <div class="invalid-feedback">Please enter a title.</div>
+        </div>
+
+        <div class="mb-3">
+
+            <label for="author" class="form-label">Author</label>
+
+            <input type="text" class="form-control magic-input" id="author" required maxlength="200">
+
+            <div class="invalid-feedback">Please enter the author.</div>
+        </div>
+
+        <div class="mb-3">
+
+            <label for="pages" class="form-label">Pages</label>
+
+            <input type="number" class="form-control magic-input" id="pages" required min="1">
+
+            <div class="invalid-feedback">Please enter the number of pages.</div>
+        </div>
+
+        <div class="mb-3">
+
+            <label for="copies" class="form-label">Copies</label>
+
+            <input type="number" class="form-control magic-input" id="copies" required min="1">
+
+            <div class="invalid-feedback">Please enter the number of copies.</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="shelf" class="form-label">Shelf</label>
+        <select class="form-select magic-input" id="shelf" required>
+
+            <option value="">Choose a shelf</option>
+        </select>
+        <div class="invalid-feedback">Please choose a shelf.</div>
+        </div>
+
+        <button type="submit" class="btn btn-magic">Add book</button>
+    </form>
+</div>
+{% endblock %}
