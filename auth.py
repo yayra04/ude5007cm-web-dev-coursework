@@ -1,3 +1,4 @@
+import logging
 import os
 from functools import wraps
 from flask import g
@@ -10,6 +11,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from db import get_connection
 
 auth_bp = Blueprint('auth', __name__, url_prefix='/api/auth')
+logger = logging.getLogger(__name__)
 
 
 def token_required(view):
@@ -88,8 +90,10 @@ def login():
         conn.close()
 
     if not rows or not check_password_hash(rows[0][2], password):
+        logger.warning('Failed login for %s', email)
         return jsonify(error='Invalid email or password'), 401
 
+    logger.info('Successful login for %s', email)
     user_id, name, _, role = rows[0]
     token = jwt.encode(
         {
