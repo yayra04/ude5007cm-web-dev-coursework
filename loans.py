@@ -142,4 +142,4 @@ def active_loans():
         loans = [serialize(loan) for loan in to_dicts(conn, rows)]
     finally:
         conn.close()
-    return jsonify(loans), 200
+    return jsonify(loans), 200  
