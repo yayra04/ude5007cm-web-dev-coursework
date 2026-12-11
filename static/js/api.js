@@ -131,9 +131,24 @@ function createDust() {
 
     }
 }
+// Librarian only: show how many requests are waiting, next to "Librarian" in the menu.
+async function showRequestCount() {
+    const user = getUser();
+    const badge = document.getElementById('request-count');
+    if (!badge || !user || user.role !== 'librarian') return;
+    try {
+        const requests = await api('/api/loans/requests');
+        badge.textContent = requests.length;
+        badge.classList.toggle('d-none', requests.length === 0);
+    } catch (error) {
+        badge.classList.add('d-none');
+    }
+}
 document.addEventListener('DOMContentLoaded', () => {
 
     updateNavbar();
 
     createDust();
+
+    showRequestCount();
 });

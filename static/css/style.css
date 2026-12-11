@@ -864,3 +864,10 @@ h3,
 
     color: #ff9a9a;
 }
+
+/* Gold notification bubble next to "Librarian" */
+.badge-notify {
+    background: var(--gold);
+    color: #2a1740;
+    box-shadow: 0 0 8px rgba(232, 199, 122, 0.7);
+}
