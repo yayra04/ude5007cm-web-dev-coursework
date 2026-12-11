@@ -1,81 +1,120 @@
 {% extends 'base.html' %}
 {% block title %}Bookshelf{% endblock %}
-
 {% block hero %}
 <section class="hero" id="hero">
+
     <div class="hero-world" id="hero-world">
+
         <div class="moon"></div>
+
         <div class="castle" aria-hidden="true"></div>
+
         <div class="fog" aria-hidden="true"></div>
+
     </div>
 
     <div class="hero-content" id="hero-content">
+
         <p class="hero-kicker">A private sanctuary for books</p>
+
         <h1 class="hero-title" id="hero-title">The Enchanted Library</h1>
+
         <p class="hero-text">Wander the shelves, find your next story and keep track of every page.</p>
+
         <a href="#library" class="btn btn-magic btn-lg">Enter the Library</a>
+
     </div>
 </section>
 {% endblock %}
-
 {% block content %}
 <section id="library" class="library">
+
     <div class="library-stage reveal" id="library-stage">
+
         <div class="text-center mb-3">
+
             <h2 class="section-title">The Shelves</h2>
+
             <p class="text-lavender mb-0">Swipe left or right, use the arrows or the arrow keys to walk between shelves.
-                Hover over a book to see its story, click it to borrow.</p>
+                Hover over a book to see its story, click it to request it.</p>
+
         </div>
 
         <div class="row justify-content-center mb-3">
+
             <div class="col-md-8 col-lg-6">
+
                 <label for="search" class="visually-hidden">Search books</label>
+
                 <input type="search" id="search" class="form-control magic-input"
                     placeholder="Search by title or author..." maxlength="100">
+
             </div>
+
         </div>
 
         <!-- Shelf names: click one to walk straight to it -->
+
         <div class="shelf-nav-window">
+
             <nav id="shelf-nav" class="shelf-nav" aria-label="Shelves"></nav>
+
         </div>
 
         <div id="message" class="d-none" role="alert"></div>
 
         <div id="shelves" class="carousel slide carousel-reverse" aria-label="Bookshelves">
+
             <div class="carousel-inner" id="shelves-inner">
+
                 <p class="text-center text-lavender py-5">Lighting the candles...</p>
+
             </div>
+
             <button class="shelf-arrow shelf-arrow-left" type="button" id="shelf-next"
                 aria-label="Next shelf">‹</button>
+
             <button class="shelf-arrow shelf-arrow-right" type="button" id="shelf-prev"
                 aria-label="Previous shelf">›</button>
+
         </div>
+
     </div>
 </section>
-
 <!-- Floating card shown on hover / keyboard focus -->
 <div id="book-card" class="book-card" role="tooltip" aria-hidden="true"></div>
-
 <!-- Details window shown on click / tap -->
 <div class="modal fade" id="book-modal" tabindex="-1" aria-labelledby="modal-title" aria-hidden="true">
+
     <div class="modal-dialog modal-dialog-centered">
+
         <div class="modal-content magic-panel">
+
             <div class="modal-header border-0">
+
                 <h2 class="modal-title h4" id="modal-title"></h2>
+
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+
             </div>
+
             <div class="modal-body" id="modal-body"></div>
+
             <div class="modal-footer border-0">
+
                 <div id="modal-message" class="d-none w-100" role="alert"></div>
+
                 <a href="/login" class="btn btn-outline-light d-none" id="modal-login">Log in to borrow</a>
-                <button type="button" class="btn btn-magic d-none" id="modal-borrow">Borrow this book</button>
+
+                <button type="button" class="btn btn-magic d-none" id="modal-borrow">Request this book</button>
+
             </div>
+
         </div>
+
     </div>
 </div>
 {% endblock %}
-
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/shelf.js') }}"></script>
 {% endblock %}

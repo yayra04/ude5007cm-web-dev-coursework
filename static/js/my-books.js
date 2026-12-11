@@ -135,31 +135,26 @@ function loanCard(loan) {
 
     panel.append(form);
 
-    const returnButton = el('button', 'btn btn-sm btn-outline-light mt-auto', 'Return book');
+    panel.append(el('div', 'small text-lavender mt-auto', 'Bring the book to the desk to return it.'));
 
-    returnButton.type = 'button';
+    col.append(panel);
 
-    returnButton.addEventListener('click', async () => {
+    return col;
+}
+// A request that the librarian has not approved yet.
+function pendingCard(loan) {
 
-        try {
+    const col = el('div', 'col-md-6 col-lg-4');
 
-            const result = await api(`/api/loans/${loan.id}/return`, { method: 'POST' });
+    const panel = el('div', 'magic-panel p-3 h-100');
 
-            const fine = result && Number(result.fine) > 0 ? ` Fine: £${Number(result.fine).toFixed(2)}.` : '';
+    panel.append(el('div', 'card-title-magic', loan.title || 'Book #' + loan.book_id));
 
-            showMessage('message', `Book returned. Thank you!${fine}`, 'success');
+    panel.append(el('div', 'card-author', loan.author || ''));
 
-            loadLoans();
+    panel.append(el('span', 'badge badge-gold', 'Waiting for approval'));
 
-        } catch (error) {
-
-            showMessage('message', error.message);
-
-        }
-
-    });
-
-    panel.append(returnButton);
+    panel.append(el('div', 'small text-lavender mt-2', `Requested on ${formatDate(loan.borrowed_at)}`));
 
     col.append(panel);
 
@@ -175,7 +170,7 @@ function historyRow(loan) {
 
         el('td', '', formatDate(loan.borrowed_at)),
 
-        el('td', '', formatDate(loan.returned_at)),
+        el('td', '', loan.status === 'rejected' ? 'Request rejected' : formatDate(loan.returned_at)),
 
         el('td', '', Number(loan.fine) > 0 ? '£' + Number(loan.fine).toFixed(2) : '—'),
 
@@ -193,13 +188,17 @@ async function loadLoans() {
 
         const loans = asList(await api('/api/loans/my'));
 
-        const active = loans.filter((loan) => !loan.returned_at);
+        const active = loans.filter((loan) => loan.status === 'active');
 
-        const returned = loans.filter((loan) => loan.returned_at);
+        const pending = loans.filter((loan) => loan.status === 'pending');
+
+        const returned = loans.filter((loan) => loan.status === 'returned' || loan.status === 'rejected');
 
         activeBox.replaceChildren();
 
-        if (active.length === 0) {
+        pending.forEach((loan) => activeBox.append(pendingCard(loan)));
+
+        if (active.length === 0 && pending.length === 0) {
 
             const empty = el('p', 'text-lavender', 'No books yet. ');
 

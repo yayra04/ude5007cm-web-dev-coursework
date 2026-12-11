@@ -46,7 +46,7 @@ function progressBlock(book) {
 
     const loan = myLoansByBook[book.id];
 
-    if (!loan) return null;
+    if (!loan || loan.status !== 'active') return null;
 
     const page = loan.current_page || 0;
 
@@ -70,7 +70,9 @@ function progressBlock(book) {
 }
 function bookStatus(book) {
 
-    if (myLoansByBook[book.id]) return 'Currently reading';
+    const loan = myLoansByBook[book.id];
+
+    if (loan) return loan.status === 'pending' ? 'Waiting for approval' : 'Currently reading';
 
     return book.available_copies > 0 ? 'On the shelf' : 'All copies borrowed';
 }
@@ -294,7 +296,7 @@ async function loadLibrary() {
 
             const loans = asList(await api('/api/loans/my').catch(() => []));
 
-            loans.filter((loan) => !loan.returned_at).forEach((loan) => { myLoansByBook[loan.book_id] = loan; });
+            loans.filter((loan) => loan.status === 'pending' || loan.status === 'active').forEach((loan) => { myLoansByBook[loan.book_id] = loan; });
 
         }
 
@@ -390,7 +392,7 @@ document.getElementById('modal-borrow').addEventListener('click', async () => {
 
         await api('/api/loans', { method: 'POST', body: JSON.stringify({ book_id: selectedBook.id }) });
 
-        showMessage('modal-message', 'Enjoy your book! It is now in "My books".', 'success');
+        showMessage('modal-message', 'Request sent! Collect the book at the desk once the librarian approves it.', 'success');
 
         document.getElementById('modal-borrow').classList.add('d-none');
 
