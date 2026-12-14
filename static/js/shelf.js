@@ -242,7 +242,7 @@ function drawShelves(shelves, books) {
 
         keyboard: false,
 
-        touch: true,
+        touch: false,
 
     });
 
@@ -346,6 +346,26 @@ document.getElementById('shelves').addEventListener('wheel', (event) => {
 
     walk(event.deltaX < 0);
 }, { passive: false });
+
+// Phone swipe: the shelves follow the finger.
+// Finger moves right -> next shelf comes in from the left; finger moves left -> previous shelf.
+let touchStartX = null;
+let touchStartY = null;
+const shelvesBox = document.getElementById('shelves');
+shelvesBox.addEventListener('touchstart', (event) => {
+    touchStartX = event.touches[0].clientX;
+    touchStartY = event.touches[0].clientY;
+}, { passive: true });
+shelvesBox.addEventListener('touchend', (event) => {
+    if (touchStartX === null) return;
+    const dx = event.changedTouches[0].clientX - touchStartX;
+    const dy = event.changedTouches[0].clientY - touchStartY;
+    touchStartX = null;
+    // Ignore small moves and up/down scrolling.
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+    walk(dx > 0);
+});
+
 // Keyboard: left arrow = next shelf, right arrow = previous (not while typing in search).
 document.addEventListener('keydown', (event) => {
 
