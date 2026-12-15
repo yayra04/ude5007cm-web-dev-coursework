@@ -1,5 +1,7 @@
 import logging
 import os
+import time
+from collections import defaultdict, deque
 from functools import wraps
 from flask import g
 from datetime import datetime, timedelta, timezone
@@ -12,6 +14,26 @@ from db import get_connection
 
 auth_bp = Blueprint('auth', __name__, url_prefix='/api/auth')
 logger = logging.getLogger(__name__)
+
+
+# Rate limiting: at most 5 failed logins per minute from one IP address.
+LOGIN_LIMIT = 5
+LOGIN_WINDOW = 60
+failed_logins = defaultdict(deque)
+
+
+def client_ip():
+    # On Render the real address is in X-Forwarded-For (Render is a proxy).
+    forwarded = request.headers.get('X-Forwarded-For', '')
+    return forwarded.split(',')[0].strip() or request.remote_addr
+
+
+def too_many_attempts(ip):
+    attempts = failed_logins[ip]
+    now = time.time()
+    while attempts and now - attempts[0] > LOGIN_WINDOW:
+        attempts.popleft()
+    return len(attempts) >= LOGIN_LIMIT
 
 
 def token_required(view):
@@ -77,6 +99,10 @@ def login():
     email = (data.get('email') or '').strip().lower()
     password = data.get('password') or ''
 
+    ip = client_ip()
+    if too_many_attempts(ip):
+        return jsonify(error='Too many failed logins. Please wait a minute and try again.'), 429
+
     if not email or not password:
         return jsonify(error='Email and password are required'), 400
 
@@ -90,9 +116,11 @@ def login():
         conn.close()
 
     if not rows or not check_password_hash(rows[0][2], password):
+        failed_logins[ip].append(time.time())
         logger.warning('Failed login for %s', email)
         return jsonify(error='Invalid email or password'), 401
 
+    failed_logins.pop(ip, None)
     logger.info('Successful login for %s', email)
     user_id, name, _, role = rows[0]
     token = jwt.encode(

@@ -150,6 +150,117 @@ function drawToOrder(books) {
 
   empty.forEach((book) => list.append(el('li', '', `${book.title} by ${book.author} (${book.total_copies === 1 ? 'the only copy is' : `all ${book.total_copies} copies are`} out)`)));
 }
+// All books: the librarian can edit or delete each one.
+let editingId = null;
+function drawAllBooks(books) {
+
+  const tbody = document.getElementById('all-books');
+
+  tbody.replaceChildren();
+
+  if (books.length === 0) return emptyRow(tbody, 5, 'No books yet.');
+
+  books.forEach((book) => {
+
+    const row = el('tr');
+
+    const buttons = el('td', 'text-end text-nowrap');
+
+    const edit = el('button', 'btn btn-sm btn-magic me-2', 'Edit');
+
+    edit.type = 'button';
+
+    edit.addEventListener('click', () => startEdit(book));
+
+    const remove = el('button', 'btn btn-sm btn-outline-light', 'Delete');
+
+    remove.type = 'button';
+
+    remove.addEventListener('click', async () => {
+
+      if (!window.confirm(`Delete "${book.title}"?`)) return;
+
+      try {
+
+        await api(`/api/books/${book.id}`, { method: 'DELETE' });
+
+        showMessage('message', `"${book.title}" was deleted.`, 'success');
+
+        loadDesk();
+
+      } catch (error) {
+
+        // e.g. 409: a book with loan history cannot be deleted.
+
+        showMessage('message', error.message);
+
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    });
+
+    buttons.append(edit, remove);
+
+    row.append(
+
+      el('td', '', book.title),
+
+      el('td', '', book.author),
+
+      el('td', '', book.shelf),
+
+      el('td', '', `${book.available_copies} / ${book.total_copies}`),
+
+      buttons,
+
+    );
+
+    tbody.append(row);
+
+  });
+}
+// Fill the form with the book, so the librarian can change it.
+function startEdit(book) {
+
+  editingId = book.id;
+
+  document.getElementById('title').value = book.title;
+
+  document.getElementById('author').value = book.author;
+
+  document.getElementById('pages').value = book.pages;
+
+  document.getElementById('copies').value = book.total_copies;
+
+  document.getElementById('shelf').value = book.shelf_id;
+
+  document.getElementById('form-title').textContent = 'Edit a book';
+
+  document.getElementById('form-submit').textContent = 'Save changes';
+
+  document.getElementById('form-cancel').classList.remove('d-none');
+
+  document.getElementById('book-form').scrollIntoView({ behavior: 'smooth' });
+}
+// Back to "Add a book" mode.
+function stopEdit() {
+
+  editingId = null;
+
+  const form = document.getElementById('book-form');
+
+  form.reset();
+
+  form.classList.remove('was-validated');
+
+  document.getElementById('form-title').textContent = 'Add a book';
+
+  document.getElementById('form-submit').textContent = 'Add book';
+
+  document.getElementById('form-cancel').classList.add('d-none');
+}
+document.getElementById('form-cancel').addEventListener('click', stopEdit);
 async function loadDesk() {
 
   try {
@@ -174,13 +285,17 @@ async function loadDesk() {
 
     drawToOrder(books);
 
+    drawAllBooks(books);
+
+    if (typeof showRequestCount === 'function') showRequestCount();
+
   } catch (error) {
 
     showMessage('message', error.message);
 
   }
 }
-// Add a new book (client-side validation first, the server checks again).
+// Add a new book or save changes (client-side validation first, the server checks again).
 document.getElementById('book-form').addEventListener('submit', async (event) => {
 
   event.preventDefault();
@@ -191,37 +306,37 @@ document.getElementById('book-form').addEventListener('submit', async (event) =>
 
   if (!form.checkValidity()) return;
 
-  const copies = Number(document.getElementById('copies').value);
+  const book = {
+
+    title: document.getElementById('title').value.trim(),
+
+    author: document.getElementById('author').value.trim(),
+
+    pages: Number(document.getElementById('pages').value),
+
+    shelf_id: Number(document.getElementById('shelf').value),
+
+    total_copies: Number(document.getElementById('copies').value),
+
+  };
 
   try {
 
-    await api('/api/books', {
+    if (editingId) {
 
-      method: 'POST',
+      await api(`/api/books/${editingId}`, { method: 'PUT', body: JSON.stringify(book) });
 
-      body: JSON.stringify({
+      showMessage('message', `"${book.title}" was updated.`, 'success');
 
-        title: document.getElementById('title').value.trim(),
+    } else {
 
-        author: document.getElementById('author').value.trim(),
+      await api('/api/books', { method: 'POST', body: JSON.stringify(book) });
 
-        pages: Number(document.getElementById('pages').value),
+      showMessage('message', 'The book is on the shelf now.', 'success');
 
-        shelf_id: Number(document.getElementById('shelf').value),
+    }
 
-        total_copies: copies,
-
-        available_copies: copies,
-
-      }),
-
-    });
-
-    showMessage('message', 'The book is on the shelf now.', 'success');
-
-    form.reset();
-
-    form.classList.remove('was-validated');
+    stopEdit();
 
     loadDesk();
 

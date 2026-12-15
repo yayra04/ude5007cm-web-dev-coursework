@@ -91,7 +91,33 @@
 
     <ul id="to-order" class="mb-0"></ul>
 </div>
-<h2 class="h4 shelf-name text-start">Add a book</h2>
+<!-- All books: edit or delete -->
+<h2 class="h4 shelf-name text-start">All books</h2>
+<div class="magic-panel p-3 mb-4">
+
+    <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
+
+        <table class="table table-borderless align-middle mb-0 history-table">
+
+            <thead>
+
+                <tr>
+                    <th scope="col">Title</th>
+                    <th scope="col">Author</th>
+                    <th scope="col">Shelf</th>
+                    <th scope="col">Free / total</th>
+                    <th scope="col"></th>
+                </tr>
+
+            </thead>
+
+            <tbody id="all-books"></tbody>
+
+        </table>
+
+    </div>
+</div>
+<h2 class="h4 shelf-name text-start" id="form-title">Add a book</h2>
 <div class="magic-panel p-4 mb-5">
 
     <form id="book-form" novalidate>
@@ -150,7 +176,9 @@
 
         </div>
 
-        <button type="submit" class="btn btn-magic">Add book</button>
+        <button type="submit" class="btn btn-magic" id="form-submit">Add book</button>
+
+        <button type="button" class="btn btn-outline-light ms-2 d-none" id="form-cancel">Cancel</button>
 
     </form>
 </div>
